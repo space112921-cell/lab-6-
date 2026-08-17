@@ -23,6 +23,7 @@ import com.example.myapplication.data.articles
 import com.example.myapplication.ui.components.ArticleItem
 import com.example.myapplication.ui.components.TabsRow
 import com.example.myapplication.ui.components.TopBar
+import androidx.compose.runtime.remember
 
 @Composable
 fun FeedScreen(
@@ -42,8 +43,9 @@ fun FeedScreen(
         mutableStateOf(false)
     }
     // Estado del contador de aplausos
-    var applauseCount = 0
-
+    var applauseCount by remember {
+        mutableStateOf(0)
+    }
     val visibleArticles = articles.filter { article ->
 
         // aqui es el filtro según la pestaña seleccionada
