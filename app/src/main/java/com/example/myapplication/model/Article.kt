@@ -9,4 +9,6 @@ data class Article(
     val date: String,
     val avatarColor: Color,
     val thumbnailColor: Color,
+    val isAuthorFollowed: Boolean,
+    val isFeatured: Boolean
 )
