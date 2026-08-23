@@ -1,4 +1,5 @@
 package com.example.myapplication.ui.screens
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.data.articles
+import com.example.myapplication.model.Article
 import com.example.myapplication.ui.components.ArticleItem
 import com.example.myapplication.ui.components.TabsRow
 import com.example.myapplication.ui.components.TopBar
@@ -29,57 +31,89 @@ fun FeedScreen(
     modifier: Modifier = Modifier
 ) {
 
-
     var selectedTab by rememberSaveable {
         mutableStateOf("Para ti")
     }
 
-    // Estado del buscador
     var searchQuery by rememberSaveable {
         mutableStateOf("")
     }
+
     var shortReadsOnly by rememberSaveable {
         mutableStateOf(false)
     }
-    // Estado del contador de aplausos
+
     var applauseCount by rememberSaveable {
         mutableStateOf(0)
     }
+
+
     val visibleArticles = articles.filter { article ->
 
-        // aqui es el filtro según la pestaña seleccionada
         val matchesTab = when (selectedTab) {
             "Siguiendo" -> article.isAuthorFollowed
             "Destacados" -> article.isFeatured
             else -> true
         }
 
-        // esto es el filtro según título o autor
         val matchesSearch =
             article.title.contains(
                 searchQuery,
                 ignoreCase = true
             ) ||
-            article.author.contains(
-                searchQuery,
-                ignoreCase = true
-            )
-
+                    article.author.contains(
+                        searchQuery,
+                        ignoreCase = true
+                    )
 
         val matchesDuration =
             !shortReadsOnly || article.minutes <= 5
 
-        // Aqui el articulo tiene que cumplir ambos filtros
+
         matchesTab && matchesSearch && matchesDuration
     }
 
 
-    val resultCount = visibleArticles.size
+    FeedContent(
+        visibleArticles = visibleArticles,
+        searchQuery = searchQuery,
+        onSearchQueryChange = {
+            searchQuery = it
+        },
+        shortReadsOnly = shortReadsOnly,
+        onShortReadsOnlyChange = {
+            shortReadsOnly = it
+        },
+        selectedTab = selectedTab,
+        onTabSelected = {
+            selectedTab = it
+        },
+        applauseCount = applauseCount,
+        onApplaud = {
+            applauseCount++
+        },
+        modifier = modifier
+    )
+}
+
+
+@Composable
+fun FeedContent(
+    visibleArticles: List<Article>,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    shortReadsOnly: Boolean,
+    onShortReadsOnlyChange: (Boolean) -> Unit,
+    selectedTab: String,
+    onTabSelected: (String) -> Unit,
+    applauseCount: Int,
+    onApplaud: () -> Unit,
+    modifier: Modifier = Modifier
+) {
 
     Column(
         modifier = modifier.fillMaxSize()
     ) {
-
 
         TopBar(
             modifier = Modifier.padding(
@@ -88,28 +122,26 @@ fun FeedScreen(
             )
         )
 
-        // Contador de aplausos, aqui me ayudo chat
+
         Button(
-            onClick = {
-                applauseCount++
-            },
+            onClick = onApplaud,
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             Text(
                 text = "👏 $applauseCount"
             )
         }
+
+
         TabsRow(
             selectedTab = selectedTab,
-            onTabSelected = { newTab ->
-                selectedTab = newTab
-            }
+            onTabSelected = onTabSelected
         )
+
+
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = { newText ->
-                searchQuery = newText
-            },
+            onValueChange = onSearchQueryChange,
             label = {
                 Text("Buscar por título o autor")
             },
@@ -117,6 +149,8 @@ fun FeedScreen(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
         )
+
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -131,16 +165,16 @@ fun FeedScreen(
 
             Switch(
                 checked = shortReadsOnly,
-                onCheckedChange = { isChecked ->
-                    shortReadsOnly = isChecked
-                }
+                onCheckedChange = onShortReadsOnlyChange
             )
         }
+
+
         Text(
-            text = if (resultCount == 1) {
+            text = if (visibleArticles.size == 1) {
                 "1 resultado"
             } else {
-                "$resultCount resultados"
+                "${visibleArticles.size} resultados"
             },
             modifier = Modifier.padding(
                 horizontal = 16.dp,
@@ -148,7 +182,10 @@ fun FeedScreen(
             )
         )
 
+
         HorizontalDivider()
+
+
         if (visibleArticles.isEmpty()) {
 
             Text(
@@ -157,6 +194,7 @@ fun FeedScreen(
             )
 
         } else {
+
             visibleArticles.forEach { article ->
 
                 ArticleItem(
@@ -173,8 +211,37 @@ fun FeedScreen(
     }
 }
 
+
 @Preview(showBackground = true)
 @Composable
-fun FeedScreenPreview() {
-    FeedScreen()
+fun FeedContentPreview() {
+
+    FeedContent(
+        visibleArticles = articles,
+        searchQuery = "",
+        onSearchQueryChange = {},
+        shortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 3,
+        onApplaud = {}
+    )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FeedContentEmptyPreview() {
+
+    FeedContent(
+        visibleArticles = emptyList(),
+        searchQuery = "No existe",
+        onSearchQueryChange = {},
+        shortReadsOnly = false,
+        onShortReadsOnlyChange = {},
+        selectedTab = "Para ti",
+        onTabSelected = {},
+        applauseCount = 0,
+        onApplaud = {}
+    )
 }
