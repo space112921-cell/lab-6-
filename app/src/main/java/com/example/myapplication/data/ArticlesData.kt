@@ -1,6 +1,7 @@
 package com.example.myapplication.data
-import com.example.myapplication.model.Article
+
 import androidx.compose.ui.graphics.Color
+import com.example.myapplication.model.Article
 
 val articles: List<Article> = listOf(
 
@@ -11,17 +12,21 @@ val articles: List<Article> = listOf(
         minutes = 5,
         date = "5 ago",
         avatarColor = Color(0xFF81B4D4),
-        thumbnailColor = Color(0xFFB7D5E5)
+        thumbnailColor = Color(0xFFB7D5E5),
+        isAuthorFollowed = true,
+        isFeatured = false
     ),
 
     Article(
         author = "Andres Lucas",
         title = "La importancia de descansar después de entrenar",
         excerpt = "El descanso también forma parte de una buena rutina de ejercicio.",
-        minutes = 4,
+        minutes = 8,
         date = "4 ago",
         avatarColor = Color(0xFFE6A57E),
-        thumbnailColor = Color(0xFFF1C5A9)
+        thumbnailColor = Color(0xFFF1C5A9),
+        isAuthorFollowed = false,
+        isFeatured = true
     ),
 
     Article(
@@ -31,6 +36,8 @@ val articles: List<Article> = listOf(
         minutes = 3,
         date = "3 ago",
         avatarColor = Color(0xFF9CC69B),
-        thumbnailColor = Color(0xFFC2DDBF)
+        thumbnailColor = Color(0xFFC2DDBF),
+        isAuthorFollowed = true,
+        isFeatured = true
     )
 )
